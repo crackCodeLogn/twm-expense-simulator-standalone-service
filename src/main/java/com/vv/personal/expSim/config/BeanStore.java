@@ -4,10 +4,9 @@ import com.vv.personal.expSim.engine.CoreEngine;
 import com.vv.personal.expSim.engine.ExportToCsv;
 import com.vv.personal.expSim.reader.JsonReadBanks;
 import com.vv.personal.expSim.reader.JsonReadTransactions;
+import jakarta.inject.Inject;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import javax.inject.Inject;
 
 /**
  * @author Vivek
