@@ -6,7 +6,6 @@ import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
@@ -17,12 +16,12 @@ import java.util.Queue;
 @Slf4j
 public class CoreEngine {
 
-    public ExpenseSimProto.StatementList initiateCompute(List<ExpenseSimProto.Bank.Builder> banks, Queue<ExpenseSimProto.Transaction> transactions, String delimiter) {
+    public ExpenseSimProto.StatementList initiateCompute(Map<String, String> bankCodeIdMap, Map<String, Double> bankIdBalanceMap, Queue<ExpenseSimProto.Transaction> transactions, String delimiter) {
         log.info("Starting processing.");
         ExpenseSimProto.StatementList.Builder statementList = ExpenseSimProto.StatementList.newBuilder();
 
         Map<String, ExpenseSimProto.Bank.Builder> bankMap = new HashMap<>();
-        banks.forEach(bank -> bankMap.put(bank.getCode(), bank));
+        bankCodeIdMap.keySet().forEach(code -> bankMap.put(code, ProtoUtil.generateBankBuilder(code, bankIdBalanceMap.get(bankCodeIdMap.get(code)))));
 
         while (!transactions.isEmpty()) {
             ExpenseSimProto.Transaction transaction = transactions.poll();

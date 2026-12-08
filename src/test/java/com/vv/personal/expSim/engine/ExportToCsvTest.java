@@ -2,8 +2,9 @@ package com.vv.personal.expSim.engine;
 
 import com.vv.personal.expSim.config.BeanStore;
 import com.vv.personal.expSim.config.ExpenseSimulatorConfig;
-import com.vv.personal.expSim.reader.JsonReadBanks;
-import com.vv.personal.expSim.reader.JsonReadTransactions;
+import com.vv.personal.expSim.reader.impl.JsonReadBankMapping;
+import com.vv.personal.expSim.reader.impl.JsonReadTransactions;
+import com.vv.personal.expSim.remote.service.TwmBankReaderService;
 import com.vv.personal.expSim.util.FileUtil;
 import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Map;
 
 import static com.vv.personal.expSim.constants.Constants.COMMA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +34,8 @@ public class ExportToCsvTest {
     BeanStore beanStore;
     @Mock
     ExpenseSimulatorConfig expenseSimulatorConfig;
+    @Mock
+    TwmBankReaderService twmBankReaderService;
 
     @InjectMocks
     Orchestrator orchestrator = new Orchestrator();
@@ -41,16 +45,22 @@ public class ExportToCsvTest {
         Mockito.when(beanStore.CoreEngine()).thenReturn(new CoreEngine());
         Mockito.when(expenseSimulatorConfig.simulatorCsvDelimiter()).thenReturn(",");
 
-        JsonReadBanks readBanks = new JsonReadBanks("src/test/resources/banks.json");
-        ExpenseSimProto.BankList.Builder bankList = readBanks.builderRead();
-
         JsonReadTransactions readTransactions = new JsonReadTransactions("src/test/resources/transactions.json");
         ExpenseSimProto.TransactionList transactionList = readTransactions.builderRead().build();
 
-        ExpenseSimProto.StatementList statementList = orchestrator.computeStatements(bankList, transactionList);
+        JsonReadBankMapping readBankMapping = new JsonReadBankMapping("src/test/resources/config.bank-mapping.json");
+        ExpenseSimProto.BankMapping bankMapping = readBankMapping.builderRead().build();
+
+        Mockito.when(beanStore.TwmBankReaderService()).thenReturn(twmBankReaderService);
+        Mockito.when(twmBankReaderService.getBalance("id-b1")).thenReturn(231.0);
+        Mockito.when(twmBankReaderService.getBalance("id-b2")).thenReturn(501.0);
+
+        Map<String, Double> bankBalances = orchestrator.queryBankBalances(bankMapping.getBankToIdMap().values());
+
+        ExpenseSimProto.StatementList statementList = orchestrator.computeStatements(transactionList, bankMapping.getBankToIdMap(), bankBalances);
 
         ExportToCsv exportToCsv = new ExportToCsv("target", "target", COMMA);
-        exportToCsv.setBanks(bankList.getBanksList());
+        exportToCsv.setBankCodes(bankMapping.getBankToIdMap().keySet().stream().toList());
         exportToCsv.setStatementList(statementList);
         File csv = exportToCsv.export();
 

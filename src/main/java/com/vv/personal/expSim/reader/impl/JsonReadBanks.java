@@ -1,5 +1,6 @@
-package com.vv.personal.expSim.reader;
+package com.vv.personal.expSim.reader.impl;
 
+import com.vv.personal.expSim.reader.JsonReader;
 import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
 
 /**

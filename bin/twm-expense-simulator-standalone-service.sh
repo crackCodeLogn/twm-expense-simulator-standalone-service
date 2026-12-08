@@ -1,3 +1,10 @@
+#!/bin/zsh
+
+if [[ $# -ne 1 ]]; then
+    echo "Error: Exactly one argument is required - port number of twm-bank-service" >&2
+    exit 1
+fi
+
 APP_NAME="twm-expense-simulator-standalone-service"
 JAVA_PARAM="-Xmx101m"
 
@@ -5,7 +12,7 @@ BIN_PATH=$TWM_HOME_PARENT/TWM/$APP_NAME/bin     #TWM_HOME_PARENT :: exported in 
 JAR_PATH=$BIN_PATH/../target/quarkus-app/quarkus-run.jar
 JAVA_PATH=$HOME/.jdks/jdk-current/bin/java
 
-APP_PARAMS="-Dexpense-simulator.banks-file-location=${BIN_PATH}/../landing/banks.active.json -Dexpense-simulator.transactions-file-location=${BIN_PATH}/../landing/transactions.active.json -Dexpense-simulator.simulator-csv-file-location=${BIN_PATH}/../landing/"
+APP_PARAMS="-Dexpense-simulator.banks-file-location=${BIN_PATH}/../landing/banks.active.json -Dexpense-simulator.transactions-file-location=${BIN_PATH}/../landing/transactions.active.json -Dexpense-simulator.simulator-csv-file-location=${BIN_PATH}/../landing/ -DREMOTE_TWM_BANK_PORT=$1"
 
 echo "Starting '$APP_NAME' with java param: '$JAVA_PARAM', app params: '$APP_PARAMS' at '$JAR_PATH'"
 $JAVA_PATH $JAVA_PARAM $APP_PARAMS -jar $JAR_PATH
