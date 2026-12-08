@@ -3,6 +3,7 @@ package com.vv.personal.expSim.engine;
 import com.google.common.collect.Lists;
 import com.google.common.io.Files;
 import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -23,7 +24,9 @@ public class ExportToCsv {
     private final File csvCopyLandingFile;
     private final String delimiter;
 
-    private List<ExpenseSimProto.Bank> banks;
+    @Setter
+    private List<String> bankCodes;
+    @Setter
     private ExpenseSimProto.StatementList statementList;
 
     public ExportToCsv(String csvLandingFileLocation, String csvCopyLandingFile, String delimiter) {
@@ -45,7 +48,6 @@ public class ExportToCsv {
 
     private List<String> generateDataToWrite() {
         List<String> dataLines = Lists.newArrayList();
-        List<String> bankCodes = banks.stream().map(ExpenseSimProto.Bank::getCode).collect(Collectors.toList());
 
         //populating header row
         StringBuilder header = new StringBuilder("Date").append(delimiter);
@@ -89,13 +91,5 @@ public class ExportToCsv {
             log.error("Failed to write data to CSV. ", ioException);
         }
         return false;
-    }
-
-    public void setBanks(List<ExpenseSimProto.Bank> banks) {
-        this.banks = banks;
-    }
-
-    public void setStatementList(ExpenseSimProto.StatementList statementList) {
-        this.statementList = statementList;
     }
 }

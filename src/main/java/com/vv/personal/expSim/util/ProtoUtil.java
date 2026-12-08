@@ -29,6 +29,7 @@ public class ProtoUtil {
         return ExpenseSimProto.Bank.newBuilder();
     }
 
+    @Deprecated
     public static ExpenseSimProto.Bank generateBankDetail(ExpenseSimProto.Bank.Builder bankBuilder) {
         return ExpenseSimProto.Bank.newBuilder()
                 .setCode(bankBuilder.getCode())
@@ -37,9 +38,15 @@ public class ProtoUtil {
                 .build();
     }
 
+    public static ExpenseSimProto.Bank.Builder generateBankBuilder(String code, double balance) {
+        return ExpenseSimProto.Bank.newBuilder()
+                .setCode(code)
+                .setBalance(balance);
+    }
+
     public static ExpenseSimProto.BankList generateBankListForStatement(Map<String, ExpenseSimProto.Bank.Builder> bankMap) {
         ExpenseSimProto.BankList.Builder builder = ExpenseSimProto.BankList.newBuilder();
-        bankMap.forEach((code, bank) -> builder.addBanks(generateBankDetail(bank)));
+        bankMap.forEach((code, bank) -> builder.addBanks(bank));
         return builder.build();
     }
 }

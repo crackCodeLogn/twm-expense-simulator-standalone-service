@@ -11,9 +11,11 @@ import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.LinkedList;
-import java.util.List;
+import java.util.Map;
 import java.util.Queue;
+import java.util.stream.Collectors;
 
 /**
  * @author Vivek
@@ -30,21 +32,23 @@ public class Orchestrator {
     void onStart(@Observes StartupEvent event) throws IOException {
         log.info("***Application starting up***");
 
-        ExpenseSimProto.BankList.Builder bankBList = beanStore.JsonReadBanks().builderRead();
         ExpenseSimProto.TransactionList transactionList = beanStore.JsonReadTransactions().builderRead().build();
-        if (!loadUp(bankBList.build(), transactionList)) {
+        ExpenseSimProto.BankMapping bankMapping = beanStore.JsonReadBankMapping().builderRead().build();
+        if (!loadUp(transactionList, bankMapping)) {
             log.error("Failed to load-up completely. Exiting now!");
             Quarkus.asyncExit();
             return;
         }
+        log.info("Initiating querying of data from twm-bank for bank mappings");
+        Map<String, Double> bankBalances = queryBankBalances(bankMapping.getBankToIdMap().values());
         log.info("LoadUp complete!");
 
-        ExpenseSimProto.StatementList statements = computeStatements(bankBList, transactionList);
+        ExpenseSimProto.StatementList statements = computeStatements(transactionList, bankMapping.getBankToIdMap(), bankBalances);
         log.debug("Generated Statements =>\n{}", statements);
         log.info("Generated [{}] statements", statements.getStatementsCount());
 
         ExportToCsv exportToCsv = beanStore.ExportToCsv();
-        exportToCsv.setBanks(bankBList.getBanksList());
+        exportToCsv.setBankCodes(bankMapping.getBankToIdMap().keySet().stream().toList());
         exportToCsv.setStatementList(statements);
         exportToCsv.export();
 
@@ -52,14 +56,17 @@ public class Orchestrator {
         Quarkus.asyncExit();
     }
 
-    private boolean loadUp(ExpenseSimProto.BankList bankList, ExpenseSimProto.TransactionList transactionList) {
-        return bankList.getBanksCount() > 0 && transactionList.getTransactionsCount() > 0;
+    private boolean loadUp(ExpenseSimProto.TransactionList transactionList, ExpenseSimProto.BankMapping bankMapping) {
+        return transactionList.getTransactionsCount() > 0 && bankMapping.getBankToIdCount() > 0;
     }
 
-    public ExpenseSimProto.StatementList computeStatements(ExpenseSimProto.BankList.Builder bankBList, ExpenseSimProto.TransactionList transactionList) {
-        List<ExpenseSimProto.Bank.Builder> banks = bankBList.getBanksBuilderList();
+    public ExpenseSimProto.StatementList computeStatements(ExpenseSimProto.TransactionList transactionList, Map<String, String> bankNameIdMap, Map<String, Double> bankIdBalanceMap) {
         Queue<ExpenseSimProto.Transaction> transactions = new LinkedList<>(transactionList.getTransactionsList());
-        return beanStore.CoreEngine().initiateCompute(banks, transactions, expenseSimulatorConfig.simulatorCsvDelimiter());
+        return beanStore.CoreEngine().initiateCompute(bankNameIdMap, bankIdBalanceMap, transactions, expenseSimulatorConfig.simulatorCsvDelimiter());
+    }
+
+    public Map<String, Double> queryBankBalances(Collection<String> bankIdBalances) {
+        return bankIdBalances.stream().collect(Collectors.toMap(bankId -> bankId, bankId -> beanStore.TwmBankReaderService().getBalance(bankId)));
     }
 
 }
