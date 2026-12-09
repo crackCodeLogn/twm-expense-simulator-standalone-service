@@ -17,39 +17,41 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class BeanStore {
 
-    @Inject
-    ExpenseSimulatorConfig expenseSimulatorConfig;
+  @Inject ExpenseSimulatorConfig expenseSimulatorConfig;
 
-    @Bean
-    @Deprecated
-    public JsonReadBanks JsonReadBanks() {
-        return new JsonReadBanks(expenseSimulatorConfig.banksFileLocation());
-    }
+  @Bean
+  @Deprecated
+  public JsonReadBanks JsonReadBanks() {
+    return new JsonReadBanks(expenseSimulatorConfig.banksFileLocation());
+  }
 
-    @Bean
-    public JsonReadTransactions JsonReadTransactions() {
-        return new JsonReadTransactions(expenseSimulatorConfig.transactionsFileLocation());
-    }
+  @Bean
+  public JsonReadTransactions JsonReadTransactions() {
+    return new JsonReadTransactions(expenseSimulatorConfig.transactionsFileLocation());
+  }
 
-    @Bean
-    public JsonReadBankMapping JsonReadBankMapping() {
-        return new JsonReadBankMapping(expenseSimulatorConfig.bankMappingFileLocation());
-    }
+  @Bean
+  public JsonReadBankMapping JsonReadBankMapping() {
+    return new JsonReadBankMapping(expenseSimulatorConfig.bankMappingFileLocation());
+  }
 
-    @Bean
-    public TwmBankReaderService TwmBankReaderService() {
-        return new TwmBankReaderService(expenseSimulatorConfig.remoteTwmBankHttpHost(), expenseSimulatorConfig.remoteTwmBankHttpPort());
-    }
+  @Bean
+  public TwmBankReaderService TwmBankReaderService() {
+    return new TwmBankReaderService(
+        expenseSimulatorConfig.remoteTwmBankHttpHost(),
+        expenseSimulatorConfig.remoteTwmBankHttpPort());
+  }
 
-    @Bean
-    public CoreEngine CoreEngine() {
-        return new CoreEngine();
-    }
+  @Bean
+  public CoreEngine CoreEngine() {
+    return new CoreEngine();
+  }
 
-    @Bean
-    public ExportToCsv ExportToCsv() {
-        return new ExportToCsv(expenseSimulatorConfig.simulatorCsvFileLocation(),
-                expenseSimulatorConfig.simulatorCsvCopyFileLocation(),
-                expenseSimulatorConfig.simulatorCsvDelimiter());
-    }
+  @Bean
+  public ExportToCsv ExportToCsv() {
+    return new ExportToCsv(
+        expenseSimulatorConfig.simulatorCsvFileLocation(),
+        expenseSimulatorConfig.simulatorCsvCopyFileLocation(),
+        expenseSimulatorConfig.simulatorCsvDelimiter());
+  }
 }

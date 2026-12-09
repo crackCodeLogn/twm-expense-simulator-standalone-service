@@ -9,15 +9,14 @@ import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
  */
 public class JsonReadBanks extends JsonReader<ExpenseSimProto.BankList.Builder> {
 
-    public JsonReadBanks(String jsonLocation) {
-        super(jsonLocation);
-    }
+  public JsonReadBanks(String jsonLocation) {
+    super(jsonLocation);
+  }
 
-    @Override
-    public ExpenseSimProto.BankList.Builder builderRead() {
-        ExpenseSimProto.BankList.Builder builder = ExpenseSimProto.BankList.newBuilder();
-        builderRead(builder);
-        return builder;
-    }
-
+  @Override
+  public ExpenseSimProto.BankList.Builder builderRead() {
+    ExpenseSimProto.BankList.Builder builder = ExpenseSimProto.BankList.newBuilder();
+    builderRead(builder);
+    return builder;
+  }
 }

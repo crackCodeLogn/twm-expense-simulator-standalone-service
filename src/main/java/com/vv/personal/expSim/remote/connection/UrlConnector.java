@@ -12,20 +12,20 @@ import java.net.URL;
  */
 public interface UrlConnector {
 
-    void setUrl(String endPoint) throws IOException;
+  void setUrl(String endPoint) throws IOException;
 
-    void setRequestParameters(String requestMethod, int connectTimeout, int readTimeout)
-            throws ProtocolException;
+  void setRequestParameters(String requestMethod, int connectTimeout, int readTimeout)
+      throws ProtocolException;
 
-    OutputStream getRequestStream() throws IOException;
+  OutputStream getRequestStream() throws IOException;
 
-    void connect() throws IOException;
+  void connect() throws IOException;
 
-    InputStream getResponseStream() throws IOException;
+  InputStream getResponseStream() throws IOException;
 
-    void disconnect();
+  void disconnect();
 
-    URL getConnectionUrl();
+  URL getConnectionUrl();
 
-    void setBypassAuthorization(boolean bypassAuthorization);
+  void setBypassAuthorization(boolean bypassAuthorization);
 }

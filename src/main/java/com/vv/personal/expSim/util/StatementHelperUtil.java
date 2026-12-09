@@ -8,13 +8,13 @@ import com.vv.personal.twm.artifactory.generated.expSim.ExpenseSimProto;
  */
 public class StatementHelperUtil {
 
-    public static String generateNoteForStatement(String note, ExpenseSimProto.TxMode txMode, String delimiter) {
-        StringBuilder result = new StringBuilder();
-        if (txMode != ExpenseSimProto.TxMode.UNRECOGNIZED) result.append(txMode);
-        result.append(delimiter);
-        result//.append(fromPresent ? fromCode : toCode).append(delimiter)
-                .append(note);
-        return result.toString();
-    }
-
+  public static String generateNoteForStatement(
+      String note, ExpenseSimProto.TxMode txMode, String delimiter) {
+    StringBuilder result = new StringBuilder();
+    if (txMode != ExpenseSimProto.TxMode.UNRECOGNIZED) result.append(txMode);
+    result.append(delimiter);
+    result // .append(fromPresent ? fromCode : toCode).append(delimiter)
+        .append(note);
+    return result.toString();
+  }
 }

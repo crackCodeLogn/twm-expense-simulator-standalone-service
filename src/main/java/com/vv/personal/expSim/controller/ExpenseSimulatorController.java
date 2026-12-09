@@ -15,15 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/controller")
 public class ExpenseSimulatorController {
-    @Inject
-    ExpenseSimulatorConfig expenseSimulatorConfig;
+  @Inject ExpenseSimulatorConfig expenseSimulatorConfig;
 
-    @GetMapping("/configs")
-    public String configs() {
-        String data = String.format("Expense Sim config :: banks file loc: %s, transactions files loc: %s",
-                expenseSimulatorConfig.banksFileLocation(), expenseSimulatorConfig.transactionsFileLocation());
-        log.info(data);
-        return data;
-    }
-
+  @GetMapping("/configs")
+  public String configs() {
+    String data =
+        String.format(
+            "Expense Sim config :: banks file loc: %s, transactions files loc: %s",
+            expenseSimulatorConfig.banksFileLocation(),
+            expenseSimulatorConfig.transactionsFileLocation());
+    log.info(data);
+    return data;
+  }
 }

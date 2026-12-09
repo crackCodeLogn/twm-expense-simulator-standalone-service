@@ -8,14 +8,13 @@ import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author Vivek
@@ -24,49 +23,62 @@ import java.util.stream.Collectors;
 @Slf4j
 @ApplicationScoped
 public class Orchestrator {
-    @Inject
-    public BeanStore beanStore;
-    @Inject
-    ExpenseSimulatorConfig expenseSimulatorConfig;
+  @Inject public BeanStore beanStore;
+  @Inject ExpenseSimulatorConfig expenseSimulatorConfig;
 
-    void onStart(@Observes StartupEvent event) throws IOException {
-        log.info("***Application starting up***");
+  void onStart(@Observes StartupEvent event) throws IOException {
+    log.info("***Application starting up***");
 
-        ExpenseSimProto.TransactionList transactionList = beanStore.JsonReadTransactions().builderRead().build();
-        ExpenseSimProto.BankMapping bankMapping = beanStore.JsonReadBankMapping().builderRead().build();
-        if (!loadUp(transactionList, bankMapping)) {
-            log.error("Failed to load-up completely. Exiting now!");
-            Quarkus.asyncExit();
-            return;
-        }
-        log.info("Initiating querying of data from twm-bank for bank mappings");
-        Map<String, Double> bankBalances = queryBankBalances(bankMapping.getBankToIdMap().values());
-        log.info("LoadUp complete!");
-
-        ExpenseSimProto.StatementList statements = computeStatements(transactionList, bankMapping.getBankToIdMap(), bankBalances);
-        log.debug("Generated Statements =>\n{}", statements);
-        log.info("Generated [{}] statements", statements.getStatementsCount());
-
-        ExportToCsv exportToCsv = beanStore.ExportToCsv();
-        exportToCsv.setBankCodes(bankMapping.getBankToIdMap().keySet().stream().toList());
-        exportToCsv.setStatementList(statements);
-        exportToCsv.export();
-
-        log.info("*** Shutting Down! ***");
-        Quarkus.asyncExit();
+    ExpenseSimProto.TransactionList transactionList =
+        beanStore.JsonReadTransactions().builderRead().build();
+    ExpenseSimProto.BankMapping bankMapping = beanStore.JsonReadBankMapping().builderRead().build();
+    if (!loadUp(transactionList, bankMapping)) {
+      log.error("Failed to load-up completely. Exiting now!");
+      Quarkus.asyncExit();
+      return;
     }
+    log.info("Initiating querying of data from twm-bank for bank mappings");
+    Map<String, Double> bankBalances = queryBankBalances(bankMapping.getBankToIdMap().values());
+    log.info("LoadUp complete!");
 
-    private boolean loadUp(ExpenseSimProto.TransactionList transactionList, ExpenseSimProto.BankMapping bankMapping) {
-        return transactionList.getTransactionsCount() > 0 && bankMapping.getBankToIdCount() > 0;
-    }
+    ExpenseSimProto.StatementList statements =
+        computeStatements(transactionList, bankMapping.getBankToIdMap(), bankBalances);
+    log.debug("Generated Statements =>\n{}", statements);
+    log.info("Generated [{}] statements", statements.getStatementsCount());
 
-    public ExpenseSimProto.StatementList computeStatements(ExpenseSimProto.TransactionList transactionList, Map<String, String> bankNameIdMap, Map<String, Double> bankIdBalanceMap) {
-        Queue<ExpenseSimProto.Transaction> transactions = new LinkedList<>(transactionList.getTransactionsList());
-        return beanStore.CoreEngine().initiateCompute(bankNameIdMap, bankIdBalanceMap, transactions, expenseSimulatorConfig.simulatorCsvDelimiter());
-    }
+    ExportToCsv exportToCsv = beanStore.ExportToCsv();
+    exportToCsv.setBankCodes(bankMapping.getBankToIdMap().keySet().stream().toList());
+    exportToCsv.setStatementList(statements);
+    exportToCsv.export();
 
-    public Map<String, Double> queryBankBalances(Collection<String> bankIdBalances) {
-        return bankIdBalances.stream().collect(Collectors.toMap(bankId -> bankId, bankId -> beanStore.TwmBankReaderService().getBalance(bankId)));
-    }
+    log.info("*** Shutting Down! ***");
+    Quarkus.asyncExit();
+  }
 
+  private boolean loadUp(
+      ExpenseSimProto.TransactionList transactionList, ExpenseSimProto.BankMapping bankMapping) {
+    return transactionList.getTransactionsCount() > 0 && bankMapping.getBankToIdCount() > 0;
+  }
+
+  public ExpenseSimProto.StatementList computeStatements(
+      ExpenseSimProto.TransactionList transactionList,
+      Map<String, String> bankNameIdMap,
+      Map<String, Double> bankIdBalanceMap) {
+    Queue<ExpenseSimProto.Transaction> transactions =
+        new LinkedList<>(transactionList.getTransactionsList());
+    return beanStore
+        .CoreEngine()
+        .initiateCompute(
+            bankNameIdMap,
+            bankIdBalanceMap,
+            transactions,
+            expenseSimulatorConfig.simulatorCsvDelimiter());
+  }
+
+  public Map<String, Double> queryBankBalances(Collection<String> bankIdBalances) {
+    return bankIdBalances.stream()
+        .collect(
+            Collectors.toMap(
+                bankId -> bankId, bankId -> beanStore.TwmBankReaderService().getBalance(bankId)));
+  }
 }

@@ -9,12 +9,12 @@ import static com.vv.personal.expSim.remote.Constants.REQUEST_GET;
  */
 public class GetInteractor extends Interactor {
 
-    public GetInteractor(
-            String host,
-            String controllerBasePath,
-            String endpoint,
-            int requestTimeout,
-            String... requestParams) {
-        super(host, controllerBasePath, endpoint, REQUEST_GET, requestTimeout, requestParams);
-    }
+  public GetInteractor(
+      String host,
+      String controllerBasePath,
+      String endpoint,
+      int requestTimeout,
+      String... requestParams) {
+    super(host, controllerBasePath, endpoint, REQUEST_GET, requestTimeout, requestParams);
+  }
 }

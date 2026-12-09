@@ -8,8 +8,8 @@ import org.eclipse.microprofile.config.spi.Converter;
  */
 public class DelimiterInConverter implements Converter<String> {
 
-    @Override
-    public String convert(String s) {
-        return s.contains("\"") ? s.replaceAll("\"", "") : s;
-    }
+  @Override
+  public String convert(String s) {
+    return s.contains("\"") ? s.replaceAll("\"", "") : s;
+  }
 }

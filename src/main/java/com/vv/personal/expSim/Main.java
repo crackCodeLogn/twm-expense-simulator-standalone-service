@@ -11,8 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @QuarkusMain
 public class Main {
-    public static void main(String... args) {
-        log.info("!!! Initiating code execution !!!");
-        Quarkus.run(args);
-    }
+  static void main(String... args) {
+    log.info("!!! Initiating code execution !!!");
+    Quarkus.run(args);
+  }
 }

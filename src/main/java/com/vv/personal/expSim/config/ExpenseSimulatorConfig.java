@@ -10,21 +10,21 @@ import io.smallrye.config.WithConverter;
 @ConfigMapping(prefix = "expense-simulator")
 public interface ExpenseSimulatorConfig {
 
-    @Deprecated
-    String banksFileLocation();
+  @Deprecated
+  String banksFileLocation();
 
-    String transactionsFileLocation();
+  String transactionsFileLocation();
 
-    String bankMappingFileLocation();
+  String bankMappingFileLocation();
 
-    String simulatorCsvFileLocation();
+  String simulatorCsvFileLocation();
 
-    String simulatorCsvCopyFileLocation();
+  String simulatorCsvCopyFileLocation();
 
-    String remoteTwmBankHttpHost();
+  String remoteTwmBankHttpHost();
 
-    int remoteTwmBankHttpPort();
+  int remoteTwmBankHttpPort();
 
-    @WithConverter(DelimiterInConverter.class)
-    String simulatorCsvDelimiter();
+  @WithConverter(DelimiterInConverter.class)
+  String simulatorCsvDelimiter();
 }
